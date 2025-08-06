@@ -7,6 +7,7 @@ from multiprocessing import Value
 import sys
 from unittest.mock import DEFAULT
 
+from matplotlib import colors
 from PyQt5.QtCore import Qt
 from PyQt5.QtWidgets import QApplication, QHBoxLayout, QLabel, QSizePolicy, QSlider, QSpacerItem, \
     QVBoxLayout, QWidget, QPushButton, QGridLayout, QCheckBox, QFormLayout, QFileDialog, QComboBox, QMessageBox
@@ -87,19 +88,34 @@ class TissuecyteAppTemp(QWidget):
                     'F1': '( 0, 128, 0)', 'F2': '(0, 100, 0)', 'F3': '(144, 238, 144)', 'F4': '(124, 252, 0)', 'F5': '(143, 188, 143)'}
         """
 
-        self.colors = {'A1': 'mistyrose', 'A2': 'red', 'A3': 'light coral', 'A4': 'dark red',
-                       'B1': 'light blue', 'B2': 'blue', 'B3': 'steel blue', 'B4': 'dark blue',
-                       'C1': 'pink', 'C2': 'magenta', 'C3': 'orchid', 'C4': 'deep pink',
-                       'D1': 'tan', 'D2': 'orange', 'D3': 'gold', 'D4': 'goldenrod',
-                       'E1': 'cyan', 'E2': 'cadet blue', 'E3': 'aquamarine', 'E4': 'medium turquoise',
-                       'F1': 'light green', 'F2': 'green', 'F3': 'olive', 'F4': 'olive drab'}
 
-        self.rgb = {'A1': '(255, 228, 225)', 'A2': '(255, 0, 0)', 'A3': '(240, 128, 128)', 'A4': '(139, 0, 0)',
-                    'B1': '(173, 216, 230)', 'B2': '(0, 0, 255)', 'B3': '(70, 130, 180)', 'B4': '(0, 0, 139)',
-                    'C1': '(255, 192, 203)', 'C2': '(255, 0, 255)', 'C3': '(218, 112, 214)', 'C4': '(255, 20, 147)',
-                    'D1': '(210, 180, 140)', 'D2': '(255, 128, 0)', 'D3': '(255, 215, 0)', 'D4': '(218, 165, 32)',
-                    'E1': '( 0, 255, 255)', 'E2': '(95, 158, 160)', 'E3': '(127, 255, 212)', 'E4': '(72, 209, 204)',
-                    'F1': '(144, 238, 144)', 'F2': '(0, 128, 0)', 'F3': '(128, 128, 0)', 'F4': '(107, 142, 35)'}
+        self.colors = {
+            'A1': 'brown', 'A2': 'dark red', 'A3': 'indian red', 'A4': 'coral', 'A5': 'red',
+            'A6': 'dark salmon', 'A7': 'tomato', 'A8': 'salmon', 'A9': 'light coral', 'A10': 'misty rose',
+
+            'B1': 'dark blue', 'B2': 'dark slate blue', 'B3': 'medium slate blue', 'B4': 'medium blue', 'B5': 'blue',
+            'B6': 'slate blue', 'B7': 'dodger blue', 'B8': 'light sky blue', 'B9': 'light blue', 'B10': 'alice blue',
+
+            'C1': 'purple', 'C2': 'dark magenta', 'C3': 'medium violet red', 'C4': 'deep pink', 'C5': 'hot pink',
+            'C6': 'magenta', 'C7': 'crimson', 'C8': 'orchid', 'C9': 'pink', 'C10': 'light pink',
+
+            'D1': 'dark goldenrod', 'D2': 'goldenrod', 'D3': 'tan', 'D4': 'dark orange', 'D5': 'orange',
+            'D6': 'gold', 'D7': 'pale goldenrod', 'D8': 'beige', 'D9': 'light goldenrod yellow', 'D10': 'light yellow',
+
+            'E1': 'dark slate grey', 'E2': 'dark cyan', 'E3': 'teal', 'E4': 'dark turquoise', 'E5': 'medium turquoise',
+            'E6': 'turquoise', 'E7': 'pale turquoise', 'E8': 'cyan', 'E9': 'light cyan', 'E10': 'azure',
+
+            'F1': 'dark green', 'F2': 'dark olive green', 'F3': 'forest green', 'F4': 'green', 'F5': 'sea green',
+            'F6': 'medium sea green', 'F7': 'lime', 'F8': 'spring green', 'F9': 'pale green', 'F10': 'light green',
+
+            'LH1': 'dark blue', 'LH2': 'dark slate blue', 'LH3': 'medium slate blue', 'LH4': 'medium blue',
+            'RH1': 'dark green', 'RH2': 'dark olive green', 'RH3': 'forest green', 'RH4': 'green'
+        }
+
+        self.rgb = {}
+        for probe_day in self.colors:
+            rgb = colors.to_rgb(self.colors[probe_day].replace(' ', ''))
+            self.rgb[probe_day] = f'({rgb[0] * 255}, {rgb[1] * 255}, {rgb[2] * 255})'
 
         self.mainLayout.addWidget(self.image)
         # add mouse click event
@@ -128,6 +144,8 @@ class TissuecyteAppTemp(QWidget):
         self.probeNames.addItem('D')
         self.probeNames.addItem('E')
         self.probeNames.addItem('F')
+        self.probeNames.addItem('LH')
+        self.probeNames.addItem('RH')
         self.probeNames.currentTextChanged.connect(self.probeChange)
         self.probeName = 'Probe'
         self.probeLayout.addWidget(self.probeNames, 0, 0)
@@ -366,7 +384,10 @@ class TissuecyteAppTemp(QWidget):
     # undo the last annotation made for a selected probe
     def undoLastAnnotation(self):
         if not self.point_lock:
-            self.selectedProbe = 'Probe ' + self.probeName + self.trial
+            if self.probeName == "LH" or self.probeName == "RH":
+                self.selectedProbe = 'Injection' + ' ' + self.probeName +  self.trial
+            else:
+                self.selectedProbe = 'Probe' + ' ' + self.probeName +  self.trial
             points = self.annotations.loc[self.annotations['probe_name'] == self.selectedProbe]
             print(points)
             print(type(points))
@@ -381,7 +402,10 @@ class TissuecyteAppTemp(QWidget):
         print('key pressed')
         if not self.point_lock:
             if self.probeName != 'Probe' and self.trial != 'Trial':
-                self.selectedProbe = 'Probe' + ' ' + self.probeName +  self.trial
+                if self.probeName == "LH" or self.probeName == "RH":
+                    self.selectedProbe = 'Injection' + ' ' + self.probeName +  self.trial
+                else:
+                    self.selectedProbe = 'Probe' + ' ' + self.probeName +  self.trial
                 message_box = QMessageBox()
                 ret = message_box.question(self,'', "ARE YOU SURE YOU WANT TO DELETE ALL ANNOTATIONS OF %s FOR THIS SLICE?" %(self.selectedProbe), message_box.Yes | message_box.No)
 
@@ -441,7 +465,10 @@ class TissuecyteAppTemp(QWidget):
                 # print('Y: ' + str(y))
 
                 if self.probeName != 'Probe' and self.trial != 'Trial':
-                    self.selectedProbe = 'Probe' + ' ' + self.probeName +  self.trial
+                    if self.probeName == "LH" or self.probeName == "RH":
+                        self.selectedProbe = 'Injection' + ' ' + self.probeName +  self.trial
+                    else:
+                        self.selectedProbe = 'Probe' + ' ' + self.probeName +  self.trial
                     print(self.trial)
                     #print('updating volume')
                     if self.currentView == 0:
@@ -746,8 +773,8 @@ class TissuecyteAppTemp(QWidget):
 
                     if shouldDraw:
                         probe = row.probe_name[row.probe_name.index(' ') + 1:]
-                        probe_let = probe[0]
-                        probe_num = probe[1]
+                        probe_let = probe[0:-1]
+                        probe_num = probe[-1]
 
                         if value_draw or click_draw:
                             color = QColor(self.colors[probe_let + probe_num])

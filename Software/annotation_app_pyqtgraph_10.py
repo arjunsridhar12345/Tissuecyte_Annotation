@@ -127,7 +127,10 @@ class TissuecyteApp10(QWidget):
             'E6': 'turquoise', 'E7': 'pale turquoise', 'E8': 'cyan', 'E9': 'light cyan', 'E10': 'azure',
 
             'F1': 'dark green', 'F2': 'dark olive green', 'F3': 'forest green', 'F4': 'green', 'F5': 'sea green',
-            'F6': 'medium sea green', 'F7': 'lime', 'F8': 'spring green', 'F9': 'pale green', 'F10': 'light green'
+            'F6': 'medium sea green', 'F7': 'lime', 'F8': 'spring green', 'F9': 'pale green', 'F10': 'light green',
+
+            'LH1': 'dark blue', 'LH2': 'dark slate blue', 'LH3': 'medium slate blue', 'LH4': 'medium blue',
+            'RH1': 'dark green', 'RH2': 'dark olive green', 'RH3': 'forest green', 'RH4': 'green'
         }
 
         self.rgb = {}
@@ -164,6 +167,8 @@ class TissuecyteApp10(QWidget):
         self.probeNames.addItem('D')
         self.probeNames.addItem('E')
         self.probeNames.addItem('F')
+        self.probeNames.addItem('LH')
+        self.probeNames.addItem('RH')
         self.probeNames.currentTextChanged.connect(self.probeChange)
         self.probeName = 'Probe'
         self.probeLayout.addWidget(self.probeNames, 0, 0)
@@ -436,7 +441,10 @@ class TissuecyteApp10(QWidget):
     def deleteAllPoints(self):
         if not self.point_lock:
             if self.probeName != 'Probe' and self.trial != 'Number':
-                self.selectedProbe = 'Probe' + ' ' + self.probeName +  self.trial
+                if self.probeName == "LH" or self.probeName == "RH":
+                    self.selectedProbe = 'Injection' + ' ' + self.probeName +  self.trial
+                else:
+                    self.selectedProbe = 'Probe' + ' ' + self.probeName +  self.trial
                 message_box = QMessageBox()
                 ret = message_box.question(self,'', "ARE YOU SURE YOU WANT TO DELETE ALL ANNOTATIONS OF %s ACROSS ALL SLICES?" %(self.selectedProbe), message_box.Yes | message_box.No)
 
@@ -453,7 +461,10 @@ class TissuecyteApp10(QWidget):
         print('key pressed')
         if not self.point_lock:
             if self.probeName != 'Probe' and self.trial != 'Number':
-                self.selectedProbe = 'Probe' + ' ' + self.probeName +  self.trial
+                if self.probeName == "LH" or self.probeName == "RH":
+                    self.selectedProbe = 'Injection' + ' ' + self.probeName +  self.trial
+                else:
+                    self.selectedProbe = 'Probe' + ' ' + self.probeName +  self.trial
                 message_box = QMessageBox()
                 ret = message_box.question(self,'', "ARE YOU SURE YOU WANT TO DELETE ALL ANNOTATIONS OF %s FOR THIS SLICE?" %(self.selectedProbe), message_box.Yes | message_box.No)
 
@@ -513,7 +524,10 @@ class TissuecyteApp10(QWidget):
                 # print('Y: ' + str(y))
 
                 if self.probeName != 'Probe' and self.trial != 'Number':
-                    self.selectedProbe = 'Probe' + ' ' + self.probeName +  self.trial
+                    if self.probeName == "LH" or self.probeName == "RH":
+                        self.selectedProbe = 'Injection' + ' ' + self.probeName +  self.trial
+                    else:
+                        self.selectedProbe = 'Probe' + ' ' + self.probeName +  self.trial
                     print(self.trial)
                     #print('updating volume')
                     if self.currentView == 0:
@@ -814,8 +828,8 @@ class TissuecyteApp10(QWidget):
 
                     if shouldDraw:
                         probe = row.probe_name[row.probe_name.index(' ') + 1:]
-                        probe_let = probe[0]
-                        probe_num = probe[1]
+                        probe_let = probe[0:-1]
+                        probe_num = probe[-1]
 
                         if value_draw or click_draw:
                             color = QColor(self.colors[probe_let + probe_num])
