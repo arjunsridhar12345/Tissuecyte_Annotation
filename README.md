@@ -2,10 +2,10 @@
 App for Tissuecyte Annotation. Annotations are done in a 10 Micron affine aligned space and then warped to 25 Micron CCF space.
 
 # Environment Setup
-First, create a new environment, and then activate the environment (app is currently using python 3.9.12):
+First, create a new environment, and then activate the environment (app requires python 3.10; `npc_lims` does not import on 3.9, and several pinned dependencies have no Windows wheels for 3.11+):
 
 ```
-conda create -n tissuecyte_annotation python=3.9.12
+conda create -n tissuecyte_annotation python=3.10
 conda activate tissuecyte_annotation
 ```
 
